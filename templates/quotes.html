@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}My Quotes - BookStore{% endblock %}
+
+{% block content %}
+<h2>My Quotes</h2>
+
+{% if quotes %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Quote Number</th>
+                <th>Date</th>
+                <th>Valid Until</th>
+                <th>Total Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quote in quotes %}
+            <tr>
+                <td>{{ quote.quote_number }}</td>
+                <td>{{ quote.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ quote.valid_until.strftime('%Y-%m-%d') }}</td>
+                <td>R{{ "%.2f"|format(quote.total_amount) }}</td>
+                <td>
+                    <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-info">View</a>
+                    <a href="{{ url_for('download_quote_pdf', quote_id=quote.id) }}" class="btn btn-sm btn-primary">Download PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    You haven't generated any quotes yet. <a href="{{ url_for('books') }}">Start shopping!</a>
+</div>
+{% endif %}
+{% endblock %}
+

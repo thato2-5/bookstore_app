@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home - BookStore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">Welcome to BookStore</h1>
+            <p class="lead">Discover your next favorite book from our extensive collection.</p>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('books') }}">Browse Books</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <h2>Featured Books</h2>
+    {% for book in books %}
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ book.author }}</h6>
+                <p class="card-text">R{{ "%.2f"|format(book.price) }}</p>
+                <p class="card-text"><small class="text-muted">In stock: {{ book.stock }}</small></p>
+            </div>
+            <div class="card-footer">
+                {% if current_user.is_authenticated %}
+                <form method="POST" action="{{ url_for('add_to_cart', book_id=book.id) }}">
+                    <div class="input-group">
+                        <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control">
+                        <button type="submit" class="btn btn-primary">Add to Cart</button>
+                    </div>
+                </form>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Purchase</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

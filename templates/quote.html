@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Order' if order else 'Quote' }} Details - BookStore{% endblock %}
+
+{% block content %}
+<h2>{{ 'Order' if order else 'Quote' }} Details: {{ order.order_number if order else quote.quote_number }}</h2>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5>Customer Information</h5>
+                <p><strong>Name:</strong> {{ current_user.username }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <h5>{{ 'Order' if order else 'Quote' }} Information</h5>
+                <p><strong>Number:</strong> {{ order.order_number if order else quote.quote_number }}</p>
+                <p><strong>Date:</strong> {{ (order.created_at if order else quote.created_at).strftime('%Y-%m-%d %H:%M') }}</p>
+                {% if quote %}
+                <p><strong>Valid Until:</strong> {{ quote.valid_until.strftime('%Y-%m-%d') }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in (order.items if order else quote.items) %}
+                <tr>
+                    <td>{{ item.book.title }}</td>
+                    <td>{{ item.book.author }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>R{{ "%.2f"|format(item.price) }}</td>
+                    <td>R{{ "%.2f"|format(item.quantity * item.price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="text-end"><strong>Total Amount:</strong></td>
+                    <td><strong>R{{ "%.2f"|format(order.total_amount if order else quote.total_amount) }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="text-center mt-4">
+            {% if order %}
+            <a href="{{ url_for('download_invoice_pdf', order_id=order.id) }}" class="btn btn-primary">Download Invoice PDF</a>
+            {% else %}
+            <a href="{{ url_for('download_quote_pdf', quote_id=quote.id) }}" class="btn btn-primary">Download Quote PDF</a>
+            {% endif %}
+            <a href="{{ url_for('books') }}" class="btn btn-secondary">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

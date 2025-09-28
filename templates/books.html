@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Books - BookStore{% endblock %}
+
+{% block content %}
+<h2>Our Book Collection</h2>
+
+<div class="row">
+    {% for book in books.items %}
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ book.author }}</h6>
+                <p class="card-text">{{ book.description[:100] }}...</p>
+                <p class="card-text"><strong>R{{ "%.2f"|format(book.price) }}</strong></p>
+                <p class="card-text"><small class="text-muted">In stock: {{ book.stock }}</small></p>
+            </div>
+            <div class="card-footer">
+                {% if current_user.is_authenticated %}
+                <form method="POST" action="{{ url_for('add_to_cart', book_id=book.id) }}">
+                    <div class="input-group">
+                        <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control">
+                        <button type="submit" class="btn btn-primary">Add to Cart</button>
+                    </div>
+                </form>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Purchase</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if books.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('books', page=books.prev_num) }}">Previous</a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in books.iter_pages() %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == books.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('books', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if books.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('books', page=books.next_num) }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endblock %}
+
